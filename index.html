@@ -62,6 +62,151 @@
   }
   #btn-share:hover { border-color: var(--accent); color: var(--accent); }
 
+  /* ── Face Scan button ── */
+  #btn-face-scan {
+    display: none;
+    align-items: center; gap: 5px;
+    background: rgba(212,169,74,.12);
+    border: 1px solid rgba(212,169,74,.55);
+    color: var(--accent);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, border-color .2s, transform .15s;
+  }
+  #btn-face-scan:hover { background: rgba(212,169,74,.24); border-color: var(--accent); }
+  #btn-face-scan:active { transform: scale(.96); }
+
+  /* ── Face Results Banner ── */
+  #face-results-bar {
+    display: none;
+    align-items: center; gap: 12px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(212,169,74,.14), rgba(26,26,26,.95));
+    border-bottom: 1px solid rgba(212,169,74,.35);
+    padding: 12px 20px;
+  }
+  #face-results-bar.visible { display: flex; }
+  #face-probe-thumb {
+    width: 44px; height: 44px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--accent);
+    background: #111; flex-shrink: 0;
+  }
+  .face-results-meta { flex: 1; min-width: 180px; }
+  .face-results-title { font-size: .92rem; font-weight: 700; color: #fff; }
+  .face-results-sub { font-size: .74rem; color: var(--dim); margin-top: 2px; }
+  .face-results-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .face-bar-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 12px; border-radius: 6px;
+    font-size: .75rem; cursor: pointer; font-weight: 600;
+    transition: border-color .2s, color .2s;
+  }
+  .face-bar-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .face-bar-btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+  .face-bar-btn.primary:hover { opacity: .9; color: #111; }
+
+  /* Match badge on matched cards */
+  .photo .match-badge {
+    position: absolute; top: 6px; right: 6px;
+    background: rgba(212,169,74,.92);
+    color: #111;
+    font-size: .62rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .photo.face-match .cam-badge { opacity: .95; }
+
+  /* ── Face Scan Modal ── */
+  #face-modal {
+    display: none; position: fixed; inset: 0; z-index: 250;
+    background: rgba(0,0,0,.88); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #face-modal.open { display: flex; }
+  .face-modal-card {
+    background: #141414; border: 1px solid #2e2e2e;
+    border-radius: 14px; width: 100%; max-width: 400px;
+    overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.75);
+  }
+  .face-modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .face-modal-head h2 { font-size: .95rem; font-weight: 700; color: #fff; }
+  #face-modal-close {
+    background: none; border: none; color: var(--dim);
+    font-size: 1.35rem; cursor: pointer; line-height: 1; padding: 2px 6px;
+  }
+  #face-modal-close:hover { color: #fff; }
+  .face-viewfinder {
+    position: relative; width: 100%; aspect-ratio: 3 / 4;
+    background: #090909; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #face-video {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scaleX(-1);
+  }
+  #face-video.rear { transform: none; }
+  .face-oval-guide {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .face-oval-guide::before {
+    content: ''; width: 58%; height: 64%;
+    border: 2px dashed rgba(212,169,74,.78);
+    border-radius: 50%;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.38);
+  }
+  #face-scan-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(0,0,0,.62);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; color: #fff; font-size: .85rem; font-weight: 600;
+  }
+  #face-scan-overlay.active { display: flex; }
+  #face-scan-overlay .ring {
+    width: 38px; height: 38px;
+    border: 3px solid rgba(255,255,255,.18);
+    border-top-color: var(--accent);
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  #face-camera-fallback {
+    display: none; text-align: center; padding: 24px;
+    color: var(--dim); font-size: .82rem; line-height: 1.5;
+  }
+  #face-status {
+    padding: 10px 16px 0; font-size: .78rem; color: var(--dim);
+    text-align: center; min-height: 28px;
+  }
+  #face-status.error { color: #f87171; }
+  #face-status.ok { color: #4ade80; }
+  .face-modal-actions {
+    display: flex; gap: 8px; padding: 14px 16px 16px;
+    align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  #face-capture-btn {
+    flex: 1; min-width: 140px;
+    background: var(--accent); color: #111; border: none;
+    border-radius: 8px; padding: 11px 16px;
+    font-size: .88rem; font-weight: 700; cursor: pointer;
+    transition: opacity .2s;
+  }
+  #face-capture-btn:hover { opacity: .9; }
+  #face-capture-btn:disabled { opacity: .45; cursor: default; }
+  .face-sec-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 10px 12px;
+    font-size: .8rem; cursor: pointer;
+  }
+  .face-sec-btn:hover { border-color: var(--accent); color: var(--accent); }
+  #face-file-input { display: none; }
+
   /* ── Slow WiFi banner ── */
   #slow-banner {
     display: none;
@@ -308,6 +453,7 @@
 <header>
   <div class="brand" id="header-brand">Supriya <span>Digitals</span></div>
   <div class="header-right">
+    <button id="btn-face-scan" type="button" title="Scan your face to find all your photos">📷 Find Me</button>
     <button id="btn-share">⬆ Share link</button>
     <span><span class="live-dot"></span>Live</span>
     <span id="count">Loading…</span>
@@ -330,6 +476,19 @@
 <!-- Camera Tabs -->
 <div id="camera-tabs">
   <button class="cam-tab active" data-cam="" id="tab-all">📷 All Cameras</button>
+</div>
+
+<!-- Face Recognition Results Banner -->
+<div id="face-results-bar">
+  <img id="face-probe-thumb" src="" alt="Scanned face"/>
+  <div class="face-results-meta">
+    <div class="face-results-title" id="face-results-title">Your photos</div>
+    <div class="face-results-sub" id="face-results-sub">Searched across all cameras</div>
+  </div>
+  <div class="face-results-actions">
+    <button class="face-bar-btn primary" type="button" id="face-rescan-btn">📷 Scan again</button>
+    <button class="face-bar-btn" type="button" id="face-clear-btn">Show all photos</button>
+  </div>
 </div>
 
 <div id="grid"></div>
@@ -360,6 +519,35 @@
   </div>
 </div>
 
+<!-- Face Scan Modal -->
+<div id="face-modal" role="dialog" aria-modal="true" aria-labelledby="face-modal-title">
+  <div class="face-modal-card">
+    <div class="face-modal-head">
+      <h2 id="face-modal-title">📷 Scan your face</h2>
+      <button id="face-modal-close" type="button" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="face-viewfinder">
+      <video id="face-video" autoplay playsinline muted></video>
+      <div class="face-oval-guide" id="face-oval-guide"></div>
+      <div id="face-camera-fallback">
+        Camera preview unavailable on this device.<br/>
+        Tap <strong>Upload selfie</strong> below to search your photos.
+      </div>
+      <div id="face-scan-overlay">
+        <div class="ring"></div>
+        <span id="face-scan-msg">Searching all cameras…</span>
+      </div>
+    </div>
+    <div id="face-status">Center your face inside the oval and tap Scan Face.</div>
+    <div class="face-modal-actions">
+      <button class="face-sec-btn" type="button" id="face-flip-btn" title="Switch camera">🔄</button>
+      <button type="button" id="face-capture-btn">Scan Face</button>
+      <button class="face-sec-btn" type="button" id="face-upload-btn">Upload selfie</button>
+      <input type="file" id="face-file-input" accept="image/*" capture="user"/>
+    </div>
+  </div>
+</div>
+
 <script>
 const BASE_URL = 'https://shanmuk27.github.io/';
 const API      = 'https://supriyadigitals.store/gallery/api.php';
@@ -386,6 +574,11 @@ let loading     = false;
 let lbIndex     = 0;
 let lastId      = 0;
 let activeCam   = '';       // '' = All cameras
+let faceSearchActive = false;
+let faceProbeUrl     = '';
+let faceStream       = null;
+let faceFacingMode   = 'user';
+let faceSearching    = false;
 let preloadImg  = new Image();
 const PAGE_SIZE = 12;       // images per chunk (slow=6, fast=12)
 
@@ -429,6 +622,8 @@ if (eventSlug) {
     '<span id="brand-studio" style="font-size:.75rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase"></span>';
 
   btnShare.style.display = 'inline-block';
+  const btnFaceScan = document.getElementById('btn-face-scan');
+  if (btnFaceScan) btnFaceScan.style.display = 'inline-flex';
   btnShare.addEventListener('click', () => {
     const link = BASE_URL + '?event=' + encodeURIComponent(eventSlug);
     navigator.clipboard.writeText(link).then(() => {
@@ -478,6 +673,7 @@ async function loadCameraTabs() {
 }
 
 function switchCamera(camId, btn) {
+  if (faceSearchActive) clearFaceSearch(false);
   activeCam = camId;
   document.querySelectorAll('.cam-tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
@@ -541,6 +737,7 @@ async function loadImages() {
 
 // ── Poll for new images ────────────────────────────────────────────────────────
 async function poll() {
+  if (faceSearchActive) return;
   // FIX: if no images are loaded yet, do a fresh load instead of skipping
   if (!lastId) {
     if (!loading) await loadImages();
@@ -568,7 +765,8 @@ async function poll() {
 // ── Make Card ─────────────────────────────────────────────────────────────────
 function makeCard(img, isNew) {
   const div = document.createElement('div');
-  div.className = 'photo' + (isNew ? ' new' : '');
+  const isFaceMatch = faceSearchActive && typeof img.similarity === 'number';
+  div.className = 'photo' + (isNew ? ' new' : '') + (isFaceMatch ? ' face-match' : '');
   div.dataset.id = img.id;
 
   const el = document.createElement('img');
@@ -587,12 +785,19 @@ function makeCard(img, isNew) {
 
   div.appendChild(el);
 
-  // Camera badge (shown in "All" tab)
-  if (!activeCam && img.camera_name) {
+  // Camera badge (always shown for face matches or on hover in "All" tab)
+  if ((isFaceMatch || !activeCam) && img.camera_name) {
     const badge = document.createElement('div');
     badge.className = 'cam-badge';
     badge.textContent = '📷 ' + img.camera_name;
     div.appendChild(badge);
+  }
+
+  if (isFaceMatch) {
+    const mb = document.createElement('div');
+    mb.className = 'match-badge';
+    mb.textContent = `${Math.round(img.similarity * 100)}%`;
+    div.appendChild(mb);
   }
 
   div.addEventListener('click', () => openLightbox(img));
@@ -616,7 +821,7 @@ const imgObserver = new IntersectionObserver((entries) => {
 // ── Auto-load sentinel (IntersectionObserver scroll) ─────────────────────────
 const sentinel = document.getElementById('sentinel');
 const sentinelObserver = new IntersectionObserver(async ([entry]) => {
-  if (entry.isIntersecting && hasMore && !loading) {
+  if (entry.isIntersecting && hasMore && !loading && !faceSearchActive) {
     await loadImages();
   }
 }, { rootMargin: '600px' });
@@ -740,6 +945,243 @@ function sendViewerPing() {
   fd.append('event',   eventSlug);
   navigator.sendBeacon ? navigator.sendBeacon(API, fd) : fetch(API, { method:'POST', body:fd }).catch(()=>{});
 }
+
+// ── Face Scan ("Find Me") across ALL cameras ──────────────────────────────────
+const faceModal        = document.getElementById('face-modal');
+const faceVideo        = document.getElementById('face-video');
+const faceStatus       = document.getElementById('face-status');
+const faceOverlay      = document.getElementById('face-scan-overlay');
+const faceScanMsg      = document.getElementById('face-scan-msg');
+const faceCaptureBtn   = document.getElementById('face-capture-btn');
+const faceFallback     = document.getElementById('face-camera-fallback');
+const faceOvalGuide    = document.getElementById('face-oval-guide');
+const faceFileInput    = document.getElementById('face-file-input');
+const faceResultsBar   = document.getElementById('face-results-bar');
+const faceProbeThumb   = document.getElementById('face-probe-thumb');
+const faceResultsTitle = document.getElementById('face-results-title');
+const faceResultsSub   = document.getElementById('face-results-sub');
+
+function setFaceStatus(msg, kind) {
+  faceStatus.textContent = msg;
+  faceStatus.className = kind || '';
+}
+
+function stopFaceCamera() {
+  if (faceStream) {
+    faceStream.getTracks().forEach(t => t.stop());
+    faceStream = null;
+  }
+  faceVideo.srcObject = null;
+}
+
+async function startFaceCamera() {
+  stopFaceCamera();
+  faceFallback.style.display = 'none';
+  faceVideo.style.display = 'block';
+  faceOvalGuide.style.display = 'flex';
+  faceCaptureBtn.disabled = true;
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    faceVideo.style.display = 'none';
+    faceOvalGuide.style.display = 'none';
+    faceFallback.style.display = 'block';
+    setFaceStatus('Camera unavailable — tap Upload selfie to search.', 'error');
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: faceFacingMode, width: { ideal: 720 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    faceStream = stream;
+    faceVideo.srcObject = stream;
+    faceVideo.classList.toggle('rear', faceFacingMode !== 'user');
+    faceCaptureBtn.disabled = false;
+    setFaceStatus('Center your face inside the oval and tap Scan Face.', '');
+  } catch (err) {
+    faceVideo.style.display = 'none';
+    faceOvalGuide.style.display = 'none';
+    faceFallback.style.display = 'block';
+    setFaceStatus('Camera access blocked — tap Upload selfie instead.', 'error');
+  }
+}
+
+function openFaceModal() {
+  faceModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  faceOverlay.classList.remove('active');
+  startFaceCamera();
+}
+
+function closeFaceModal() {
+  stopFaceCamera();
+  faceModal.classList.remove('open');
+  faceOverlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+async function resizeImageToJpegBlob(source, maxDim = 640) {
+  const w = source.videoWidth || source.naturalWidth || source.width;
+  const h = source.videoHeight || source.naturalHeight || source.height;
+  if (!w || !h) throw new Error('Image has no dimensions');
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('Could not capture image');
+  return blob;
+}
+
+async function runFaceSearchWithBlob(blob) {
+  if (faceSearching) return;
+  faceSearching = true;
+  faceCaptureBtn.disabled = true;
+  faceScanMsg.textContent = 'Scanning face & searching all cameras…';
+  faceOverlay.classList.add('active');
+  setFaceStatus('Searching across all cameras…', '');
+
+  if (faceProbeUrl) URL.revokeObjectURL(faceProbeUrl);
+  faceProbeUrl = URL.createObjectURL(blob);
+
+  const fd = new FormData();
+  fd.append('action', 'search_face');
+  fd.append('event', eventSlug);
+  fd.append('probe', blob, 'probe.jpg');
+
+  try {
+    const res = await fetch(API, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Face search failed. Please try again.');
+    }
+
+    stopFaceCamera();
+    closeFaceModal();
+    showFaceSearchResults(data);
+  } catch (err) {
+    faceOverlay.classList.remove('active');
+    setFaceStatus(err.message || 'Could not match face. Try again.', 'error');
+    if (faceStream) faceCaptureBtn.disabled = false;
+  } finally {
+    faceSearching = false;
+  }
+}
+
+function showFaceSearchResults(data) {
+  faceSearchActive = true;
+  activeCam = '';
+  document.querySelectorAll('.cam-tab').forEach(t => t.classList.remove('active'));
+  const allTab = document.getElementById('tab-all');
+  if (allTab) allTab.classList.add('active');
+
+  images = data.images || [];
+  total = data.total ?? images.length;
+  hasMore = false;
+  loading = false;
+  grid.innerHTML = '';
+
+  images.forEach(img => grid.appendChild(makeCard(img, false)));
+
+  faceProbeThumb.src = faceProbeUrl;
+  const camCount = data.camera_count || 0;
+  const ms = typeof data.search_ms === 'number' ? `${data.search_ms} ms` : '';
+  const scanned = data.faces_scanned ?? 0;
+
+  if (total > 0) {
+    faceResultsTitle.textContent = `Found ${total} photo${total !== 1 ? 's' : ''} of you`;
+    const camPart = camCount > 1 ? `across ${camCount} cameras` : (camCount === 1 ? 'from 1 camera' : 'across all cameras');
+    faceResultsSub.textContent = [`Searched ${scanned} face${scanned !== 1 ? 's' : ''} ${camPart}`, ms].filter(Boolean).join(' · ');
+    empty.style.display = 'none';
+  } else {
+    faceResultsTitle.textContent = 'No matching photos found yet';
+    faceResultsSub.textContent = `Searched ${scanned} indexed face${scanned !== 1 ? 's' : ''} across all cameras` + (ms ? ` · ${ms}` : '');
+    empty.querySelector('p').textContent = 'No matching photos found yet — try rescanning in better lighting or check back as new photos arrive!';
+    empty.style.display = 'flex';
+  }
+
+  countEl.textContent = `${total} match${total !== 1 ? 'es' : ''}`;
+  loadMore.style.display = 'none';
+  faceResultsBar.classList.add('visible');
+  faceResultsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearFaceSearch(reload = true) {
+  faceSearchActive = false;
+  faceResultsBar.classList.remove('visible');
+  empty.querySelector('p').textContent = 'No photos yet — check back soon!';
+  if (reload) {
+    images = [];
+    page = 1;
+    total = 0;
+    hasMore = false;
+    lastId = 0;
+    grid.innerHTML = '';
+    loadImages();
+  }
+}
+
+document.getElementById('btn-face-scan')?.addEventListener('click', openFaceModal);
+document.getElementById('face-modal-close')?.addEventListener('click', closeFaceModal);
+document.getElementById('face-rescan-btn')?.addEventListener('click', openFaceModal);
+document.getElementById('face-clear-btn')?.addEventListener('click', () => clearFaceSearch(true));
+faceModal.addEventListener('click', e => { if (e.target === faceModal) closeFaceModal(); });
+
+document.getElementById('face-flip-btn').addEventListener('click', () => {
+  faceFacingMode = faceFacingMode === 'user' ? 'environment' : 'user';
+  startFaceCamera();
+});
+
+faceCaptureBtn.addEventListener('click', async () => {
+  if (!faceStream || !faceVideo.videoWidth) {
+    setFaceStatus('Waiting for camera stream…', 'error');
+    return;
+  }
+  try {
+    const blob = await resizeImageToJpegBlob(faceVideo, 640);
+    await runFaceSearchWithBlob(blob);
+  } catch (err) {
+    setFaceStatus(err.message || 'Could not capture frame.', 'error');
+  }
+});
+
+document.getElementById('face-upload-btn').addEventListener('click', () => {
+  faceFileInput.value = '';
+  faceFileInput.click();
+});
+
+faceFileInput.addEventListener('change', async () => {
+  const file = faceFileInput.files?.[0];
+  if (!file) return;
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = async () => {
+      try {
+        const blob = await resizeImageToJpegBlob(img, 640);
+        URL.revokeObjectURL(imgUrl);
+        await runFaceSearchWithBlob(blob);
+      } catch (err) {
+        URL.revokeObjectURL(imgUrl);
+        setFaceStatus(err.message || 'Could not process image.', 'error');
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(imgUrl);
+      setFaceStatus('Could not read the selected image.', 'error');
+    };
+    img.src = imgUrl;
+  } catch (err) {
+    setFaceStatus('Could not load image.', 'error');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && faceModal.classList.contains('open')) closeFaceModal();
+});
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 function esc(s) {
