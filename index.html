@@ -1060,8 +1060,25 @@ async function runFaceSearchWithBlob(blob) {
     if (!data) {
       throw new Error(`Server returned an unexpected response (HTTP ${res.status}). Check api.php and face_service.py.`);
     }
-    if (!res.ok || !data.ok) {
+    if (!res.ok && res.status !== 202) {
       throw new Error(data.error || 'Face search failed. Please try again.');
+    }
+    if (!data.ok) {
+      throw new Error(data.error || 'Face search failed. Please try again.');
+    }
+
+    // Hybrid fallback: primary PC server was offline, so api.php queued this
+    // search for any available HTCondor worker PC. Keep loading smoothly and
+    // explain the delay clearly without interrupting the guest.
+    if (data.mode === 'queued' && data.job_id) {
+      const reason = data.fallback_reason || 'Primary face server is offline';
+      faceScanMsg.textContent = `${reason} — starting backup worker (HTCondor)…`;
+      setFaceStatus('Backup mode active: your photo is safe and waiting for an available PC. Please keep this screen open.', '');
+      const finalData = await pollQueuedFaceSearch(data.job_id, reason);
+      stopFaceCamera();
+      closeFaceModal();
+      showFaceSearchResults(finalData);
+      return;
     }
 
     stopFaceCamera();
@@ -1074,6 +1091,49 @@ async function runFaceSearchWithBlob(blob) {
   } finally {
     faceSearching = false;
   }
+}
+
+async function pollQueuedFaceSearch(jobId, initialReason) {
+  const startedAt = Date.now();
+  const maxWaitMs = 90000;
+  let pollCount = 0;
+
+  while (Date.now() - startedAt < maxWaitMs) {
+    await new Promise(r => setTimeout(r, pollCount < 5 ? 1500 : 2500));
+    pollCount++;
+    const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
+
+    const url = `${API}?action=get_face_search_result&job_id=${encodeURIComponent(jobId)}&event=${encodeURIComponent(eventSlug)}`;
+    let res, data;
+    try {
+      res = await fetch(url);
+      data = await res.json();
+    } catch (_) {
+      faceScanMsg.textContent = `Connection hiccup — retrying backup search… (${elapsedSec}s)`;
+      continue;
+    }
+
+    if (data && data.status === 'done' && data.ok) {
+      return data;
+    }
+    if (data && data.status === 'failed') {
+      throw new Error(data.error || 'Could not detect a clear face. Try again.');
+    }
+    if (!res.ok && res.status === 404) {
+      throw new Error((data && data.error) || 'Search expired. Please scan again.');
+    }
+
+    const reason = (data && data.fallback_reason) || initialReason || 'Primary face server is offline';
+    if (data && data.status === 'processing') {
+      faceScanMsg.textContent = `Scanning your face on backup worker PC… (${elapsedSec}s)`;
+      setFaceStatus(`${reason}. Processing on an available HTCondor PC — almost done.`, '');
+    } else {
+      faceScanMsg.textContent = `Waiting for an available backup PC (HTCondor)… (${elapsedSec}s)`;
+      setFaceStatus(`${reason}. Your search is queued automatically and will finish shortly — please stay on this screen.`, '');
+    }
+  }
+
+  throw new Error('Backup face-search worker took too long to respond. Please try again in a moment.');
 }
 
 function showFaceSearchResults(data) {
@@ -1099,7 +1159,8 @@ function showFaceSearchResults(data) {
   if (total > 0) {
     faceResultsTitle.textContent = `Found ${total} photo${total !== 1 ? 's' : ''} of you`;
     const camPart = camCount > 1 ? `across ${camCount} cameras` : (camCount === 1 ? 'from 1 camera' : 'across all cameras');
-    faceResultsSub.textContent = [`Searched ${scanned} face${scanned !== 1 ? 's' : ''} ${camPart}`, ms].filter(Boolean).join(' · ');
+    const modeNote = data.mode === 'htcondor' ? 'processed via backup HTCondor worker' : '';
+    faceResultsSub.textContent = [`Searched ${scanned} face${scanned !== 1 ? 's' : ''} ${camPart}`, ms, modeNote].filter(Boolean).join(' · ');
     empty.style.display = 'none';
   } else {
     faceResultsTitle.textContent = 'No matching photos found yet';
