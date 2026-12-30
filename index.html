@@ -1072,9 +1072,13 @@ async function runFaceSearchWithBlob(blob) {
     // explain the delay clearly without interrupting the guest.
     if (data.mode === 'queued' && data.job_id) {
       const reason = data.fallback_reason || 'Primary face server is offline';
-      faceScanMsg.textContent = `${reason} — starting backup worker (HTCondor)…`;
-      setFaceStatus('Backup mode active: your photo is safe and waiting for an available PC. Please keep this screen open.', '');
-      const finalData = await pollQueuedFaceSearch(data.job_id, reason);
+      if (data.condor_submitted === false) {
+        const submitErr = data.condor_reason ? ` (${data.condor_reason})` : '';
+        throw new Error(`Could not start backup face-search worker${submitErr}. Please try again shortly.`);
+      }
+      faceScanMsg.textContent = `${reason} — backup worker job submitted (HTCondor)…`;
+      setFaceStatus('Backup mode active: your photo is queued and a worker PC will process it automatically. Please keep this screen open.', '');
+      const finalData = await pollQueuedFaceSearch(data.job_id, reason, !!data.condor_submitted);
       stopFaceCamera();
       closeFaceModal();
       showFaceSearchResults(finalData);
@@ -1093,9 +1097,9 @@ async function runFaceSearchWithBlob(blob) {
   }
 }
 
-async function pollQueuedFaceSearch(jobId, initialReason) {
+async function pollQueuedFaceSearch(jobId, initialReason, condorSubmitted = false) {
   const startedAt = Date.now();
-  const maxWaitMs = 90000;
+  const maxWaitMs = 180000;
   let pollCount = 0;
 
   while (Date.now() - startedAt < maxWaitMs) {
@@ -1127,9 +1131,15 @@ async function pollQueuedFaceSearch(jobId, initialReason) {
     if (data && data.status === 'processing') {
       faceScanMsg.textContent = `Scanning your face on backup worker PC… (${elapsedSec}s)`;
       setFaceStatus(`${reason}. Processing on an available HTCondor PC — almost done.`, '');
+    } else if (elapsedSec < 20) {
+      faceScanMsg.textContent = `Starting backup worker (HTCondor)… (${elapsedSec}s)`;
+      setFaceStatus(`${reason}. Your search is queued and waiting for an available worker PC.`, '');
+    } else if (elapsedSec < 75 && condorSubmitted) {
+      faceScanMsg.textContent = `No warm worker ready — waiting for a PC to wake/claim the job… (${elapsedSec}s)`;
+      setFaceStatus('If all worker PCs were asleep, Wake-on-LAN is powering one on. Please keep this screen open.', '');
     } else {
-      faceScanMsg.textContent = `Waiting for an available backup PC (HTCondor)… (${elapsedSec}s)`;
-      setFaceStatus(`${reason}. Your search is queued automatically and will finish shortly — please stay on this screen.`, '');
+      faceScanMsg.textContent = `Still waiting for backup worker PC to finish booting/loading model… (${elapsedSec}s)`;
+      setFaceStatus(`${reason}. Cold startup can take up to 2–3 minutes — hang tight.`, '');
     }
   }
 
