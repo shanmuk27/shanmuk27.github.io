@@ -971,6 +971,11 @@ async function loadImages() {
   } finally {
     loading = false;
     loadingBar.style.display = 'none';
+    updateUI();
+    // Re-check sentinel after DOM updates so tall/wide screens never stall on page 1.
+    if (galleryRevealed && !faceSearchActive && hasMore) {
+      requestAnimationFrame(maybeLoadMore);
+    }
   }
 }
 
@@ -1011,14 +1016,18 @@ function makeCard(img, isNew) {
   const el = document.createElement('img');
   el.alt     = '';
   el.decoding = 'async';
+  if (img.width && img.height) {
+    el.style.aspectRatio = `${img.width} / ${img.height}`;
+  }
 
-  // Lazy load: use IntersectionObserver for off-screen images
+  // Lazy load on slow connections; otherwise load eagerly inside the paginated
+  // chunk because native loading="lazy" can stall inside CSS multi-column grids.
   if (connQuality === 'slow') {
     el.dataset.src = img.url;
     el.src = ''; // placeholder
     imgObserver.observe(el);
   } else {
-    el.loading = 'lazy';
+    el.loading = 'eager';
     el.src = img.url;
   }
 
@@ -1057,13 +1066,20 @@ const imgObserver = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: '300px' });
 
-// ── Auto-load sentinel (IntersectionObserver scroll) ─────────────────────────
+// ── Auto-load sentinel (IntersectionObserver + scroll fallback) ───────────────
 const sentinel = document.getElementById('sentinel');
-const sentinelObserver = new IntersectionObserver(async ([entry]) => {
-  if (entry.isIntersecting && hasMore && !loading && !faceSearchActive) {
-    await loadImages();
+
+function maybeLoadMore() {
+  if (!galleryRevealed || faceSearchActive || !hasMore || loading) return;
+  const rect = sentinel.getBoundingClientRect();
+  if (rect.top <= window.innerHeight + 800) {
+    loadImages();
   }
-}, { rootMargin: '600px' });
+}
+
+const sentinelObserver = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) maybeLoadMore();
+}, { rootMargin: '800px' });
 sentinelObserver.observe(sentinel);
 
 // ── UI Update ─────────────────────────────────────────────────────────────────
@@ -1556,6 +1572,7 @@ window.addEventListener('scroll', () => {
     }
     lastScrollY = y;
     scrollTicking = false;
+    maybeLoadMore();
   });
 }, { passive: true });
 
