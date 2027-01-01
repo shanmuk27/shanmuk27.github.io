@@ -344,6 +344,74 @@
     .welcome-card { padding: 22px 20px; }
   }
 
+  /* ── Floating Action Buttons (auto-hide on scroll down) ── */
+  #gallery-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px) scale(.95);
+    pointer-events: none;
+    transition: opacity .24s ease, transform .24s ease;
+  }
+  #gallery-fab.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  #gallery-fab.hidden-scroll {
+    opacity: 0;
+    transform: translateY(24px) scale(.92);
+    pointer-events: none;
+  }
+  .fab-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(24,24,24,.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0,0,0,.5);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .fab-btn:hover {
+    transform: scale(1.06);
+    border-color: rgba(212,169,74,.65);
+    box-shadow: 0 12px 32px rgba(0,0,0,.6);
+  }
+  .fab-btn:active { transform: scale(.96); }
+  .fab-btn.primary {
+    background: linear-gradient(145deg, #e0b85a, #c79634);
+    border-color: rgba(255,255,255,.22);
+    color: #111;
+    box-shadow: 0 10px 30px rgba(212,169,74,.32), 0 6px 18px rgba(0,0,0,.45);
+  }
+  .fab-btn.primary:hover {
+    box-shadow: 0 12px 34px rgba(212,169,74,.45), 0 6px 18px rgba(0,0,0,.5);
+  }
+  .fab-btn.secondary {
+    display: none;
+    width: 46px;
+    height: 46px;
+  }
+  #gallery-fab.in-face-results .fab-btn.secondary { display: flex; }
+  @media (max-width: 640px) {
+    #gallery-fab { right: 16px; bottom: 18px; }
+    .fab-btn { width: 52px; height: 52px; }
+    .fab-btn.secondary { width: 44px; height: 44px; }
+  }
+
   /* ── Camera Tabs ── */
   #camera-tabs {
     display: none;
@@ -649,6 +717,28 @@
   <p>No photos yet — check back soon!</p>
 </div>
 <button id="load-more" style="display:none">Load more</button>
+
+<!-- Floating Action Buttons inside Gallery (auto-hide on scroll down) -->
+<div id="gallery-fab" aria-label="Gallery quick actions">
+  <button type="button" class="fab-btn secondary" id="fab-all-photos" title="See all photos" aria-label="See all photos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+  </button>
+  <button type="button" class="fab-btn primary" id="fab-face-scan" title="Find your photos" aria-label="Find your photos">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+      <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <circle cx="12" cy="10" r="3"/>
+      <path d="M8.5 16.5a4 4 0 0 1 7 0"/>
+    </svg>
+  </button>
+</div>
 
 <!-- Lightbox -->
 <div id="lightbox">
@@ -1335,6 +1425,7 @@ function showFaceSearchResults(data) {
   countEl.textContent = `${total} match${total !== 1 ? 'es' : ''}`;
   loadMore.style.display = 'none';
   faceResultsBar.classList.add('visible');
+  updateGalleryFab();
   faceResultsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1358,6 +1449,7 @@ function clearFaceSearch(reload = true) {
     grid.innerHTML = '';
     loadImages();
   }
+  updateGalleryFab();
 }
 
 document.getElementById('btn-face-scan')?.addEventListener('click', openFaceModal);
@@ -1439,6 +1531,36 @@ function requestFaceWorkerPrewarm() {
 // ── Welcome hub state & handlers ──────────────────────────────────────────────
 let galleryRevealed = false;
 let pollTimer = null;
+let lastScrollY = window.scrollY || 0;
+let scrollTicking = false;
+const galleryFab = document.getElementById('gallery-fab');
+
+function updateGalleryFab() {
+  if (!galleryFab) return;
+  galleryFab.classList.toggle('visible', galleryRevealed);
+  galleryFab.classList.toggle('in-face-results', faceSearchActive);
+  if (galleryRevealed) galleryFab.classList.remove('hidden-scroll');
+}
+
+window.addEventListener('scroll', () => {
+  if (!galleryRevealed || !galleryFab || scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(() => {
+    const y = window.scrollY || 0;
+    if (y <= 60) {
+      galleryFab.classList.remove('hidden-scroll');
+    } else if (y > lastScrollY + 8) {
+      galleryFab.classList.add('hidden-scroll');
+    } else if (y < lastScrollY - 8) {
+      galleryFab.classList.remove('hidden-scroll');
+    }
+    lastScrollY = y;
+    scrollTicking = false;
+  });
+}, { passive: true });
+
+document.getElementById('fab-face-scan')?.addEventListener('click', openFaceModal);
+document.getElementById('fab-all-photos')?.addEventListener('click', () => clearFaceSearch(true));
 
 function revealAllPhotos() {
   if (galleryRevealed) return;
@@ -1450,6 +1572,7 @@ function revealAllPhotos() {
   document.getElementById('loading-bar').style.display = '';
   loadImages();
   loadCameraTabs();
+  updateGalleryFab();
   if (!pollTimer) pollTimer = setInterval(poll, 5000);
 }
 
