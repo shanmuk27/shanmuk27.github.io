@@ -1264,11 +1264,24 @@ function esc(s) {
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
+// ── Pre-wake standby worker PC on page open (no HTCondor job started) ─────────
+function requestFaceWorkerPrewarm() {
+  try {
+    const key = 'face_wake_ping_at';
+    const last = Number(sessionStorage.getItem(key) || 0);
+    // Client-side 2-min throttle so refreshes don't spam the API.
+    if (last && (Date.now() - last) < 120000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+    fetch(`${API}?action=ensure_face_worker_awake`, { method: 'POST', keepalive: true }).catch(() => {});
+  } catch (_) {}
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────────
 if (eventSlug) {
   loadImages();
   loadCameraTabs();
   sendViewerPing();
+  requestFaceWorkerPrewarm();        // wake PC silently if none active (deduplicated)
   setInterval(poll, 5000);           // poll new images every 5s
   setInterval(sendViewerPing, 30000); // ping viewer presence every 30s
 } else {
