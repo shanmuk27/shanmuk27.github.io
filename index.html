@@ -241,6 +241,109 @@
     margin-top: 6px; letter-spacing: .08em; text-transform: uppercase;
   }
 
+  /* ── Welcome Hub (2-card landing choice) ── */
+  #welcome-hub {
+    display: none;
+    max-width: 820px;
+    margin: 48px auto 64px;
+    padding: 0 20px;
+    text-align: center;
+  }
+  #welcome-hub.visible { display: block; }
+  .welcome-heading {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.01em;
+    margin-bottom: 8px;
+  }
+  .welcome-sub {
+    font-size: .88rem;
+    color: var(--dim);
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+  .welcome-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .welcome-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 14px;
+    padding: 28px 26px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+  }
+  .welcome-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(212,169,74,.55);
+    box-shadow: 0 14px 36px rgba(0,0,0,.45);
+  }
+  .welcome-card:active { transform: translateY(-1px); }
+  .welcome-card.primary {
+    background: linear-gradient(145deg, rgba(212,169,74,.14), rgba(24,24,24,.96) 62%);
+    border-color: rgba(212,169,74,.45);
+  }
+  .welcome-card.primary:hover {
+    border-color: var(--accent);
+    box-shadow: 0 16px 40px rgba(212,169,74,.14);
+  }
+  .welcome-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--text);
+  }
+  .welcome-card.primary .welcome-icon {
+    background: rgba(212,169,74,.18);
+    border-color: rgba(212,169,74,.4);
+    color: var(--accent);
+  }
+  .welcome-card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .welcome-card-desc {
+    font-size: .84rem;
+    color: var(--dim);
+    line-height: 1.48;
+  }
+  .welcome-card-cta {
+    margin-top: auto;
+    padding-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .welcome-card.primary .welcome-card-cta { color: var(--accent); }
+  .welcome-card:hover .welcome-card-cta svg { transform: translateX(3px); }
+  .welcome-card-cta svg { transition: transform .2s ease; }
+  @media (max-width: 640px) {
+    #welcome-hub { margin: 28px auto 48px; }
+    .welcome-cards { grid-template-columns: 1fr; }
+    .welcome-card { padding: 22px 20px; }
+  }
+
   /* ── Camera Tabs ── */
   #camera-tabs {
     display: none;
@@ -472,6 +575,53 @@
   <div class="ev-title" id="ev-title-text"></div>
   <div class="ev-studio" id="ev-studio-text"></div>
 </div>
+
+<!-- Welcome Hub: Clean 2-card entry choice -->
+<section id="welcome-hub" aria-label="Choose how to browse photos">
+  <h2 class="welcome-heading">How would you like to view photos?</h2>
+  <p class="welcome-sub">Find every shot with you in seconds using AI face scan, or browse the full event gallery.</p>
+  <div class="welcome-cards">
+    <button type="button" class="welcome-card primary" id="welcome-find-btn">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <circle cx="12" cy="10" r="3"/>
+          <path d="M8.5 16.5a4 4 0 0 1 7 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="welcome-card-title">Find Your Photos</div>
+        <div class="welcome-card-desc">Take a quick selfie or upload a photo to instantly pull up every picture you appear in.</div>
+      </div>
+      <span class="welcome-card-cta">
+        Start face scan
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+      </span>
+    </button>
+
+    <button type="button" class="welcome-card" id="welcome-all-btn">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="welcome-card-title">See All Photos</div>
+        <div class="welcome-card-desc">Browse the complete live gallery from all cameras as new photos arrive.</div>
+      </div>
+      <span class="welcome-card-cta">
+        Open gallery
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+      </span>
+    </button>
+  </div>
+</section>
 
 <!-- Camera Tabs -->
 <div id="camera-tabs">
@@ -1148,6 +1298,10 @@ async function pollQueuedFaceSearch(jobId, initialReason, condorSubmitted = fals
 
 function showFaceSearchResults(data) {
   faceSearchActive = true;
+  galleryRevealed = true;
+  const welcomeHub = document.getElementById('welcome-hub');
+  if (welcomeHub) welcomeHub.classList.remove('visible');
+  grid.style.display = '';
   activeCam = '';
   document.querySelectorAll('.cam-tab').forEach(t => t.classList.remove('active'));
   const allTab = document.getElementById('tab-all');
@@ -1190,6 +1344,13 @@ function clearFaceSearch(reload = true) {
   faceResultsBar.classList.remove('visible');
   empty.querySelector('p').textContent = 'No photos yet — check back soon!';
   if (reload) {
+    galleryRevealed = true;
+    document.getElementById('welcome-hub')?.classList.remove('visible');
+    grid.style.display = '';
+    document.getElementById('sentinel').style.display = '';
+    document.getElementById('loading-bar').style.display = '';
+    loadCameraTabs();
+    if (!pollTimer) pollTimer = setInterval(poll, 5000);
     images = [];
     page = 1;
     total = 0;
@@ -1276,13 +1437,39 @@ function requestFaceWorkerPrewarm() {
   } catch (_) {}
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────────
-if (eventSlug) {
+// ── Welcome hub state & handlers ──────────────────────────────────────────────
+let galleryRevealed = false;
+let pollTimer = null;
+
+function revealAllPhotos() {
+  if (galleryRevealed) return;
+  galleryRevealed = true;
+  const welcomeHub = document.getElementById('welcome-hub');
+  if (welcomeHub) welcomeHub.classList.remove('visible');
+  grid.style.display = '';
+  document.getElementById('sentinel').style.display = '';
+  document.getElementById('loading-bar').style.display = '';
   loadImages();
   loadCameraTabs();
+  if (!pollTimer) pollTimer = setInterval(poll, 5000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+if (eventSlug) {
+  // Show the clean 2-card choice first without downloading all images yet.
+  const welcomeHub = document.getElementById('welcome-hub');
+  if (welcomeHub) welcomeHub.classList.add('visible');
+  grid.style.display = 'none';
+  document.getElementById('sentinel').style.display = 'none';
+  document.getElementById('loading-bar').style.display = 'none';
+  document.getElementById('load-more').style.display = 'none';
+  document.getElementById('count').textContent = 'Ready';
+
+  document.getElementById('welcome-find-btn')?.addEventListener('click', openFaceModal);
+  document.getElementById('welcome-all-btn')?.addEventListener('click', revealAllPhotos);
+
   sendViewerPing();
   requestFaceWorkerPrewarm();        // wake PC silently if none active (deduplicated)
-  setInterval(poll, 5000);           // poll new images every 5s
   setInterval(sendViewerPing, 30000); // ping viewer presence every 30s
 } else {
   document.getElementById('camera-tabs').style.display = 'none';
