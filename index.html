@@ -460,40 +460,23 @@
   }
   .cam-tab.active .cam-count-badge { background: rgba(212,169,74,.2); color: var(--accent); }
 
-  /* ── Face Indexing Progress Bar (public view page) ── */
-  #face-index-banner {
+  /* ── Compact Face Index counter in top header ── */
+  #face-index-chip {
     display: none;
     align-items: center;
-    gap: 12px;
-    padding: 8px 20px;
-    background: #141414;
-    border-bottom: 1px solid #262626;
-    font-size: .76rem;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid #2e2e2e;
+    background: rgba(255,255,255,.04);
+    font-size: .68rem;
+    font-variant-numeric: tabular-nums;
     color: var(--dim);
-    flex-wrap: wrap;
+    white-space: nowrap;
   }
-  #face-index-banner.visible { display: flex; }
-  #face-index-banner .fib-text { white-space: nowrap; }
-  #face-index-banner .fib-text strong { color: var(--text); font-weight: 600; }
-  #face-index-banner.done .fib-text strong { color: #4ade80; }
-  #face-index-banner .fib-track {
-    flex: 1;
-    min-width: 120px;
-    max-width: 280px;
-    height: 6px;
-    background: #2a2a2a;
-    border-radius: 99px;
-    overflow: hidden;
-  }
-  #face-index-banner .fib-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), #f0c96e);
-    border-radius: 99px;
-    transition: width .4s ease;
-  }
-  #face-index-banner.done .fib-fill { background: #4ade80; }
-  #face-index-banner .fib-meta { margin-left: auto; font-size: .72rem; color: #888; }
+  #face-index-chip.visible { display: inline-flex; }
+  #face-index-chip.ready { border-color: rgba(74,222,128,.35); color: #4ade80; }
+  #face-index-chip.busy  { border-color: rgba(212,169,74,.35); color: var(--accent); }
 
   /* ── Grid ── */
   #grid {
@@ -661,6 +644,7 @@
   <div class="header-right">
     <button id="btn-share">⬆ Share link</button>
     <span><span class="live-dot"></span>Live</span>
+    <span id="face-index-chip" title="Face indexing progress"></span>
     <span id="count">Loading…</span>
   </div>
 </header>
@@ -728,13 +712,6 @@
 <!-- Camera Tabs -->
 <div id="camera-tabs">
   <button class="cam-tab active" data-cam="" id="tab-all">📷 All Cameras</button>
-</div>
-
-<!-- Face Indexing Live Status -->
-<div id="face-index-banner" aria-live="polite">
-  <span class="fib-text" id="fib-text">Checking face indexing…</span>
-  <div class="fib-track"><div class="fib-fill" id="fib-fill"></div></div>
-  <span class="fib-meta" id="fib-meta"></span>
 </div>
 
 <!-- Face Recognition Results Banner -->
@@ -1445,11 +1422,8 @@ async function pollQueuedFaceSearch(jobId, initialReason, condorSubmitted = fals
 
 async function loadFaceIndexStatus() {
   if (!eventSlug) return;
-  const banner = document.getElementById('face-index-banner');
-  const textEl = document.getElementById('fib-text');
-  const fillEl = document.getElementById('fib-fill');
-  const metaEl = document.getElementById('fib-meta');
-  if (!banner || !textEl || !fillEl || !metaEl) return;
+  const chip = document.getElementById('face-index-chip');
+  if (!chip) return;
   try {
     const res = await fetch(`${API}?action=face_index_status&event=${encodeURIComponent(eventSlug)}`);
     const data = await res.json();
@@ -1457,26 +1431,20 @@ async function loadFaceIndexStatus() {
     const total = data.total ?? 0;
     const indexed = data.indexed ?? 0;
     const pending = data.pending ?? Math.max(0, total - indexed);
-    const pct = data.percent ?? (total > 0 ? Math.round((indexed / total) * 100) : 0);
     if (total === 0) {
-      banner.classList.remove('visible');
+      chip.classList.remove('visible', 'ready', 'busy');
       return;
     }
-    banner.classList.add('visible');
-    fillEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    chip.textContent = `${indexed}/${total}`;
+    chip.classList.add('visible');
     if (pending === 0) {
-      banner.classList.add('done');
-      textEl.innerHTML = `✅ Face index ready: <strong>${indexed} / ${total}</strong> photos (100%)`;
-      metaEl.textContent = `${data.total_faces ?? 0} faces found`;
+      chip.classList.add('ready');
+      chip.classList.remove('busy');
+      chip.title = `Face index ready: ${indexed}/${total} photos (${data.total_faces ?? 0} faces found)`;
     } else {
-      banner.classList.remove('done');
-      const modeLabel = data.engine_mode === 'synology'
-        ? 'Synology backup indexing'
-        : data.engine_mode === 'htcondor'
-          ? 'HTCondor indexing'
-          : 'Waiting for worker PC / Synology';
-      textEl.innerHTML = `🧠 Face indexing: <strong>${indexed} / ${total}</strong> photos (${pct}%)`;
-      metaEl.textContent = `${pending} left · ${modeLabel}`;
+      chip.classList.add('busy');
+      chip.classList.remove('ready');
+      chip.title = `Face indexing: ${indexed}/${total} photos (${pending} remaining)`;
     }
   } catch (_) {}
 }
