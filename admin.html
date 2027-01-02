@@ -814,6 +814,7 @@
     <div class="face-ops-header">
       <span>🧠 Face Indexing &amp; Worker PCs</span>
       <span id="face-engine-badge" style="font-weight:600;text-transform:none;letter-spacing:0;margin-left:auto;font-size:.74rem">Checking…</span>
+      <button class="btn-mini" type="button" id="btn-retry-unindexed" onclick="retryUnindexedFaces(this)" title="Clear stuck indexing claims and re-queue unindexed photos">🔄 Retry Unindexed</button>
     </div>
     <div class="face-progress-card">
       <div class="face-progress-top">
@@ -1215,6 +1216,42 @@ async function loadPoolPcs() {
       `;
     }).join('');
   } catch (e) {}
+}
+
+async function retryUnindexedFaces(btn) {
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Retrying…';
+  }
+  try {
+    const fd = new FormData();
+    fd.append('action', 'retry_unindexed_faces');
+    fd.append('pass', password);
+    const res = await fetch(API, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      alert((data && data.error) || 'Could not retry unindexed photos.');
+      return;
+    }
+    const badge = document.getElementById('face-engine-badge');
+    if (badge && data.message) badge.title = data.message;
+    loadFaceIndexStatusAdmin();
+    loadPoolPcs();
+    if (btn) {
+      btn.textContent = data.pending === 0 ? '✅ All done' : `Queued (${data.pending})`;
+      setTimeout(() => {
+        btn.textContent = '🔄 Retry Unindexed';
+        btn.disabled = false;
+      }, 2500);
+      return;
+    }
+  } catch (e) {
+    alert('Network error retrying unindexed photos.');
+  }
+  if (btn) {
+    btn.textContent = '🔄 Retry Unindexed';
+    btn.disabled = false;
+  }
 }
 
 async function wakeWorkerPc(machineName, btn) {
